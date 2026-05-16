@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apni Online Dukaan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #c9a84c;
+            --gold-light: #f0d080;
+            --dark: #0f0f0f;
+            --dark2: #1a1a1a;
+            --dark3: #242424;
+            --card-bg: #1e1e1e;
+            --text: #f0ece4;
+            --text-muted: #8a8070;
+            --green: #2ecc71;
+            --red: #e74c3c;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--dark);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ─── AUTH SCREEN ─── */
+        #authSection {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .auth-box {
+            background: var(--card-bg);
+            border: 1px solid #2d2d2d;
+            border-top: 3px solid var(--gold);
+            border-radius: 20px;
+            padding: 40px 36px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+            animation: fadeUp 0.4s ease;
+        }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+        .auth-logo { text-align: center; margin-bottom: 28px; }
+        .auth-logo .icon { font-size: 2.4rem; margin-bottom: 8px; }
+        .auth-logo h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.7rem;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .auth-logo p { color: var(--text-muted); font-size: 0.83rem; margin-top: 5px; }
+        .auth-tabs {
+            display: flex;
+            background: var(--dark2);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 26px;
+        }
+        .auth-tab {
+            flex: 1; padding: 10px;
+            text-align: center; border-radius: 8px;
+            cursor: pointer; font-size: 0.9rem;
+            font-weight: 600; color: var(--text-muted);
+            transition: all 0.2s; border: none; background: none;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .auth-tab.active { background: var(--gold); color: var(--dark); }
+        .auth-form { display: flex; flex-direction: column; gap: 13px; }
+        .auth-form input {
+            background: var(--dark2); border: 1px solid #333;
+            color: var(--text); padding: 13px 16px;
+            border-radius: 10px; font-family: 'DM Sans', sans-serif;
+            font-size: 0.93rem; outline: none;
+            transition: border-color 0.2s; width: 100%;
+        }
+        .auth-form input:focus { border-color: var(--gold); }
+        .auth-form input::placeholder { color: #444; }
+        .auth-btn {
+            background: linear-gradient(135deg, var(--gold), #a07830);
+            color: var(--dark); border: none; padding: 14px;
+            border-radius: 10px; font-weight: 700; font-size: 0.98rem;
+            cursor: pointer; font-family: 'DM Sans', sans-serif;
+            transition: transform 0.15s, box-shadow 0.15s; margin-top: 2px;
+        }
+        .auth-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(201,168,76,0.3); }
+        .auth-error { color: var(--red); font-size: 0.83rem; text-align: center; min-height: 18px; }
+
+        /* ─── MAIN SHOP ─── */
+        #shopSection { display: none; position: relative; z-index: 1; }
+        .navbar {
+            background: var(--dark2);
+            border-bottom: 1px solid #2a2a2a;
+            padding: 13px 22px;
+            display: flex; align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap; gap: 10px;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .navbar-brand {
+            font-family: 'Playfair Display', serif; font-size: 1.15rem;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .navbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .user-badge {
+            background: var(--dark3); border: 1px solid #333;
+            padding: 6px 14px; border-radius: 20px;
+            font-size: 0.79rem; color: var(--text-muted);
+        }
+        .nav-btn {
+            border: none; padding: 7px 14px; border-radius: 8px;
+            font-size: 0.8rem; font-weight: 600; cursor: pointer;
+            font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+        }
+        .nav-btn.orders { background: var(--dark3); color: var(--gold); border: 1px solid var(--gold); }
+        .nav-btn.admin-access { background: var(--dark3); color: #888; border: 1px solid #333; font-size: 0.72rem; }
+        .nav-btn.logout { background: transparent; color: var(--text-muted); border: 1px solid #333; }
+        .nav-btn:hover { opacity: 0.75; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px 60px; }
+        header { text-align: center; padding: 38px 20px 28px; }
+        header::after {
+            content: ''; display: block; width: 80px; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 18px auto 0;
+        }
+        .store-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--dark); font-size: 0.68rem; font-weight: 700;
+            letter-spacing: 3px; text-transform: uppercase;
+            padding: 5px 16px; border-radius: 20px; margin-bottom: 13px;
+        }
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 900;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; line-height: 1.1; margin-bottom: 14px;
+        }
+        .info-pills { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+        .pill {
+            background: var(--dark3); border: 1px solid #333;
+            padding: 7px 15px; border-radius: 30px;
+            font-size: 0.81rem; display: flex; align-items: center; gap: 6px;
+        }
+        .pill .dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--green); box-shadow: 0 0 8px var(--green);
+            animation: blink 2s infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+        .payment-box {
+            margin: 16px auto 0; background: var(--dark2);
+            border: 1px solid #2d2d2d; border-left: 3px solid var(--gold);
+            border-radius: 10px; padding: 13px 18px;
+            font-size: 0.84rem; color: #b0a090;
+            max-width: 550px; text-align: left; line-height: 1.9;
+        }
+        .payment-box strong { color: var(--gold); }
+
+        /* ─── ADMIN PANEL ─── */
+        .admin-panel {
+            background: var(--card-bg); border: 1px solid #2d2d2d;
+            border-top: 3px solid var(--gold); border-radius: 16px;
+            padding: 22px; margin: 28px 0;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .admin-panel h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--gold); margin-bottom: 16px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
+        @media(max-width:680px){ .form-grid{ grid-template-columns:1fr; } }
+        .form-group label {
+            display: block; font-size: 0.73rem; font-weight: 600;
+            letter-spacing: 1px; text-transform: uppercase;
+            color: var(--text-muted); margin-bottom: 7px;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%; background: var(--dark2); border: 1px solid #333;
+            color: var(--text); padding: 11px 13px; border-radius: 10px;
+            font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+            outline: none; transition: border-color 0.2s; resize: vertical;
+        }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--gold); }
+        .form-group input::placeholder, .form-group textarea::placeholder { color: #444; }
+        input[type="file"] { padding: 9px !important; cursor: pointer; }
+        input[type="file"]::-webkit-file-upload-button {
+            background: var(--dark3); border: 1px solid #444; color: var(--text);
+            padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.77rem;
+        }
+        .add-btn {
+            background: linear-gradient(135deg, var(--gold), #a07830);
+            color: var(--dark); border: none; padding: 12px 20px;
+            border-radius: 10px; cursor: pointer; font-weight: 700;
+            font-size: 0.87rem; font-family: 'DM Sans', sans-serif;
+            transition: transform 0.15s, box-shadow 0.15s; white-space: nowrap;
+        }
+        .add-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(201,168,76,0.3); }
+        .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+        .section-header h2 { font-family: 'Playfair Display', serif; font-size: 1.55rem; }
+        .count-badge {
+            background: var(--gold); color: var(--dark);
+            font-size: 0.71rem; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+        }
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, var(--gold) 0%, #333 60%, transparent 100%);
+            margin-bottom: 26px;
+        }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 20px; }
+        .product-card {
+            background: var(--card-bg); border: 1px solid #2a2a2a;
+            border-radius: 16px; overflow: hidden; position: relative;
+            transition: transform 0.25s, box-shadow 0.25s;
+            animation: fadeUp 0.4s ease both;
+        }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .img-wrapper { position: relative; height: 195px; overflow: hidden; background: var(--dark3); }
+        .product-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+        .product-img-placeholder {
+            width: 100%; height: 100%; display: flex; align-items: center;
+            justify-content: center; font-size: 4rem; color: var(--text-muted);
+        }
+        .product-card:hover .product-img { transform: scale(1.05); }
+        .img-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(15,15,15,0.6) 0%, transparent 60%); }
+        .delete-btn {
+            position: absolute; top: 10px; right: 10px;
+            background: rgba(231,76,60,0.85); color: white;
+            border: none; border-radius: 50%; width: 28px; height: 28px;
+            cursor: pointer; font-size: 0.78rem; font-weight: 700;
+            backdrop-filter: blur(4px); transition: background 0.2s, transform 0.15s; z-index: 2;
+        }
+        .delete-btn:hover { background: var(--red); transform: scale(1.1); }
+        .card-body { padding: 15px; }
+        .product-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
+        .product-desc { font-size: 0.81rem; color: var(--text-muted); margin-bottom: 11px; line-height: 1.5; }
+        .price-table { background: var(--dark2); border-radius: 10px; padding: 10px 13px; margin-bottom: 13px; font-size: 0.84rem; }
+        .price-row { display: flex; justify-content: space-between; padding: 3px 0; color: var(--text-muted); }
+        .price-row.total { border-top: 1px solid #333; margin-top: 5px; padding-top: 7px; color: var(--gold); font-weight: 700; font-size: 0.96rem; }
+        .order-btn {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white; border: none; width: 100%; padding: 12px;
+            border-radius: 10px; font-weight: 700; cursor: pointer;
+            font-size: 0.9rem; font-family: 'DM Sans', sans-serif;
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .order-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,211,102,0.3); }
+
+        /* ─── MODALS ─── */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.78); z-index: 200;
+            align-items: center; justify-content: center;
+            padding: 20px; backdrop-filter: blur(5px);
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: var(--card-bg); border: 1px solid #2d2d2d;
+            border-top: 3px solid var(--gold); border-radius: 20px;
+            padding: 28px; width: 100%; max-width: 500px;
+            max-height: 85vh; overflow-y: auto; animation: fadeUp 0.3s ease;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h3 { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--gold); }
+        .modal-close {
+            background: var(--dark3); border: none; color: var(--text);
+            width: 32px; height: 32px; border-radius: 50%;
+            cursor: pointer; font-size: 1rem; transition: background 0.2s;
+        }
+        .modal-close:hover { background: var(--red); }
+
+        /* Admin pass modal */
+        .admin-pass-form { display: flex; flex-direction: column; gap: 14px; }
+        .admin-pass-form input {
+            background: var(--dark2); border: 1px solid #333;
+            color: var(--text); padding: 13px 16px; border-radius: 10px;
+            font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+            outline: none; transition: border-color 0.2s; width: 100%;
+            letter-spacing: 3px;
+        }
+        .admin-pass-form input:focus { border-color: var(--gold); }
+        .admin-pass-form input::placeholder { letter-spacing: 1px; color: #444; }
+        .admin-pass-hint { font-size: 0.79rem; color: var(--text-muted); text-align: center; }
+        .admin-pass-error { color: var(--red); font-size: 0.82rem; text-align: center; min-height: 18px; }
+
+        /* Orders modal */
+        .order-item {
+            background: var(--dark2); border: 1px solid #2a2a2a;
+            border-radius: 12px; padding: 14px 15px; margin-bottom: 11px;
+        }
+        .order-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 5px; }
+        .order-name { font-weight: 700; font-size: 0.93rem; }
+        .order-total { color: var(--gold); font-weight: 700; font-size: 0.93rem; }
+        .order-detail { color: var(--text-muted); font-size: 0.8rem; margin-top: 3px; }
+        .order-date { color: var(--text-muted); font-size: 0.77rem; margin-top: 4px; }
+        .no-orders { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+        .no-orders .icon { font-size: 3rem; margin-bottom: 10px; }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); grid-column: 1/-1; }
+        .empty-state .icon { font-size: 3.5rem; margin-bottom: 12px; }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 26px; right: 22px;
+            background: var(--dark3); border: 1px solid var(--gold);
+            color: var(--text); padding: 12px 20px; border-radius: 12px;
+            font-size: 0.87rem; z-index: 999;
+            transform: translateY(80px); opacity: 0;
+            transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .admin-active-badge {
+            background: linear-gradient(135deg, var(--gold), #a07830);
+            color: var(--dark); padding: 6px 14px; border-radius: 20px;
+            font-size: 0.75rem; font-weight: 700;
+        }
+
+        /* Image URL input */
+        .img-url-input { margin-top: 6px; }
+        .img-preview {
+            width: 100%; height: 100px; object-fit: cover;
+            border-radius: 8px; margin-top: 8px; display: none;
+            border: 1px solid #333;
+        }
+        .img-preview.show { display: block; }
+    </style>
+</head>
+<body>
+
+<!-- ══ AUTH ══ -->
+<div id="authSection">
+    <div class="auth-box">
+        <div class="auth-logo">
+            <div class="icon">🏪</div>
+            <h1>Apni Online Dukaan</h1>
+            <p>Login karein ya naya account banayein</p>
+        </div>
+        <div class="auth-tabs">
+            <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">🔐 Login</button>
+            <button class="auth-tab" id="tab-register" onclick="switchTab('register')">✍️ Register</button>
+        </div>
+        <!-- Login -->
+        <div id="loginForm" class="auth-form">
+            <input type="text" id="loginName" placeholder="Aapka Naam">
+            <input type="password" id="loginPass" placeholder="Password">
+            <div class="auth-error" id="loginError"></div>
+            <button class="auth-btn" onclick="doLogin()">Login Karein</button>
+        </div>
+        <!-- Register -->
+        <div id="registerForm" class="auth-form" style="display:none">
+            <input type="text" id="regName" placeholder="Poora Naam">
+            <input type="text" id="regPhone" placeholder="Phone (03xxxxxxxxx)">
+            <input type="password" id="regPass" placeholder="Password banayein">
+            <input type="password" id="regPass2" placeholder="Password dobara likhein">
+            <div class="auth-error" id="registerError"></div>
+            <button class="auth-btn" onclick="doRegister()">Account Banayein</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ SHOP ══ -->
+<div id="shopSection">
+    <div class="navbar">
+        <div class="navbar-brand">🏪 Apni Online Dukaan</div>
+        <div class="navbar-right">
+            <div class="user-badge">👤 <span id="userDisplay"></span></div>
+            <span id="adminBadge" style="display:none" class="admin-active-badge">⚙ Admin Mode</span>
+            <button class="nav-btn orders" onclick="openOrders()">📦 Mere Orders</button>
+            <button class="nav-btn admin-access" id="adminAccessBtn" onclick="openAdminPassModal()" title="Admin">🔑</button>
+            <button class="nav-btn logout" onclick="doLogout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="store-badge">✦ Online Dukaan ✦</div>
+            <h1>Apni Personal<br>Online Dukaan</h1>
+            <div class="info-pills">
+                <div class="pill"><span class="dot"></span>WhatsApp: 03412732445</div>
+                <div class="pill">💳 JazzCash: 03057145736</div>
+                <div class="pill">🚚 Delivery: Rs. 250</div>
+            </div>
+            <div class="payment-box">
+                <strong>📋 Payment Tariqa:</strong><br>
+                1. Product select kar ke <strong>WhatsApp Order</strong> button dabayein<br>
+                2. Pehle <strong>Delivery Advance: Rs. 250</strong> JazzCash <strong>03057145736</strong> par send karein<br>
+                3. Payment screenshot WhatsApp <strong>03412732445</strong> par bhejein<br>
+                4. Aapka order confirm ho jaega ✅
+            </div>
+        </header>
+
+        <!-- Admin Panel -->
+        <div id="adminPanel" class="admin-panel" style="display:none">
+            <h3>⚙ Admin Panel — Product Add Karein</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Product Naam</label>
+                    <input type="text" id="pName" placeholder="Maslan: Lawn Suit">
+                </div>
+                <div class="form-group">
+                    <label>Qeemat (Rs.)</label>
+                    <input type="number" id="pPrice" placeholder="1500">
+                </div>
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="text" id="pImg" placeholder="https://example.com/image.jpg" oninput="previewImg(this.value)">
+                    <img id="imgPreviewBox" class="img-preview" src="" alt="Preview">
+                </div>
+                <div class="form-group">
+                    <label>Add</label>
+                    <button class="add-btn" onclick="addProduct()">+ Product Add</button>
+                </div>
+            </div>
+            <div class="form-group" style="margin-top:12px">
+                <label>Description (optional)</label>
+                <textarea id="pDesc" placeholder="Product ki details likhein..." rows="2" style="width:100%;background:var(--dark2);border:1px solid #333;color:var(--text);padding:11px 13px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;resize:vertical;"></textarea>
+            </div>
+        </div>
+
+        <!-- Products -->
+        <div class="section-header">
+            <h2>🛍 Hamare Products</h2>
+            <span class="count-badge" id="productCount">0</span>
+        </div>
+        <div class="divider"></div>
+        <div class="products-grid" id="productsGrid">
+            <div class="empty-state">
+                <div class="icon">🛍</div>
+                <p>Abhi koi product nahi hai</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ ADMIN PASS MODAL ══ -->
+<div class="modal-overlay" id="adminPassModal">
+    <div class="modal" style="max-width:360px">
+        <div class="modal-header">
+            <h3>🔑 Admin Access</h3>
+            <button class="modal-close" onclick="closeAdminPassModal()">✕</button>
+        </div>
+        <div class="admin-pass-form">
+            <p class="admin-pass-hint">Admin password enter karein</p>
+            <input type="password" id="adminPassInput" placeholder="••••••••" onkeydown="if(event.key==='Enter') checkAdminPass()">
+            <div class="admin-pass-error" id="adminPassError"></div>
+            <button class="add-btn" onclick="checkAdminPass()">Verify Karein</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ ORDERS MODAL ══ -->
+<div class="modal-overlay" id="ordersModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>📦 Mere Orders</h3>
+            <button class="modal-close" onclick="closeOrders()">✕</button>
+        </div>
+        <div id="ordersList"></div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+//  DATA HELPERS
+// ══════════════════════════════════════
+const ADMIN_PASSWORD = "admin786";
+const WHATSAPP_NUM = "923412732445";
+const DELIVERY_CHARGE = 250;
+
+function getUsers() { try { return JSON.parse(localStorage.getItem('dukaan_users') || '[]'); } catch(e){ return []; } }
+function saveUsers(u) { localStorage.setItem('dukaan_users', JSON.stringify(u)); }
+function getProducts() { try { return JSON.parse(localStorage.getItem('dukaan_products') || '[]'); } catch(e){ return []; } }
+function saveProducts(p) { localStorage.setItem('dukaan_products', JSON.stringify(p)); }
+function getOrders() { try { return JSON.parse(localStorage.getItem('dukaan_orders') || '[]'); } catch(e){ return []; } }
+function saveOrders(o) { localStorage.setItem('dukaan_orders', JSON.stringify(o)); }
+function getCurrentUser() { try { return JSON.parse(sessionStorage.getItem('dukaan_current') || 'null'); } catch(e){ return null; } }
+function setCurrentUser(u) { sessionStorage.setItem('dukaan_current', JSON.stringify(u)); }
+function isAdminMode() { return sessionStorage.getItem('dukaan_admin') === '1'; }
+function setAdminMode(v) { v ? sessionStorage.setItem('dukaan_admin','1') : sessionStorage.removeItem('dukaan_admin'); }
+
+// ══════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════
+window.onload = function() {
+    const user = getCurrentUser();
+    if (user) {
+        showShop(user);
+    } else {
+        document.getElementById('authSection').style.display = 'flex';
+        document.getElementById('shopSection').style.display = 'none';
+    }
+};
+
+// ══════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════
+function switchTab(tab) {
+    document.getElementById('loginForm').style.display = tab === 'login' ? 'flex' : 'none';
+    document.getElementById('registerForm').style.display = tab === 'register' ? 'flex' : 'none';
+    document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+    document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+    document.getElementById('loginError').textContent = '';
+    document.getElementById('registerError').textContent = '';
+}
+
+function doLogin() {
+    const name = document.getElementById('loginName').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
+    const errEl = document.getElementById('loginError');
+    if (!name || !pass) { errEl.textContent = '⚠ Naam aur password zaroori hai'; return; }
+    const users = getUsers();
+    const user = users.find(u => u.name.toLowerCase() === name.toLowerCase() && u.pass === pass);
+    if (!user) { errEl.textContent = '❌ Naam ya password galat hai'; return; }
+    setCurrentUser(user);
+    showShop(user);
+}
+
+function doRegister() {
+    const name = document.getElementById('regName').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const pass = document.getElementById('regPass').value.trim();
+    const pass2 = document.getElementById('regPass2').value.trim();
+    const errEl = document.getElementById('registerError');
+    if (!name || !phone || !pass) { errEl.textContent = '⚠ Sab fields bharein'; return; }
+    if (pass !== pass2) { errEl.textContent = '❌ Passwords match nahi kar rahe'; return; }
+    if (pass.length < 4) { errEl.textContent = '⚠ Password kam az kam 4 digits ka ho'; return; }
+    if (!/^03\d{9}$/.test(phone)) { errEl.textContent = '⚠ Phone number 03xxxxxxxxx format mein ho'; return; }
+    const users = getUsers();
+    if (users.find(u => u.name.toLowerCase() === name.toLowerCase())) {
+        errEl.textContent = '❌ Yeh naam already registered hai'; return;
+    }
+    const newUser = { id: Date.now(), name, phone, pass };
+    users.push(newUser);
+    saveUsers(users);
+    setCurrentUser(newUser);
+    showShop(newUser);
+    showToast('✅ Account ban gaya! Khush aamdeed ' + name);
+}
+
+function doLogout() {
+    setCurrentUser(null);
+    setAdminMode(false);
+    document.getElementById('shopSection').style.display = 'none';
+    document.getElementById('authSection').style.display = 'flex';
+    document.getElementById('loginName').value = '';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginError').textContent = '';
+    switchTab('login');
+}
+
+// ══════════════════════════════════════
+//  SHOP
+// ══════════════════════════════════════
+function showShop(user) {
+    document.getElementById('authSection').style.display = 'none';
+    document.getElementById('shopSection').style.display = 'block';
+    document.getElementById('userDisplay').textContent = user.name;
+    updateAdminUI();
+    renderProducts();
+}
+
+function updateAdminUI() {
+    const admin = isAdminMode();
+    document.getElementById('adminBadge').style.display = admin ? 'inline-block' : 'none';
+    document.getElementById('adminPanel').style.display = admin ? 'block' : 'none';
+    document.getElementById('adminAccessBtn').title = admin ? 'Admin Mode ON' : 'Admin';
+    document.getElementById('adminAccessBtn').style.color = admin ? 'var(--gold)' : '#888';
+}
+
+// ══════════════════════════════════════
+//  ADMIN PASS
+// ══════════════════════════════════════
+function openAdminPassModal() {
+    if (isAdminMode()) {
+        setAdminMode(false);
+        updateAdminUI();
+        showToast('Admin mode band ho gaya');
+        return;
+    }
+    document.getElementById('adminPassInput').value = '';
+    document.getElementById('adminPassError').textContent = '';
+    document.getElementById('adminPassModal').classList.add('open');
+    setTimeout(() => document.getElementById('adminPassInput').focus(), 100);
+}
+function closeAdminPassModal() {
+    document.getElementById('adminPassModal').classList.remove('open');
+}
+function checkAdminPass() {
+    const pass = document.getElementById('adminPassInput').value;
+    if (pass === ADMIN_PASSWORD) {
+        setAdminMode(true);
+        updateAdminUI();
+        closeAdminPassModal();
+        showToast('✅ Admin mode chalu ho gaya!');
+    } else {
+        document.getElementById('adminPassError').textContent = '❌ Galat password';
+        document.getElementById('adminPassInput').value = '';
+        document.getElementById('adminPassInput').focus();
+    }
+}
+
+// ══════════════════════════════════════
+//  PRODUCTS
+// ══════════════════════════════════════
+function previewImg(url) {
+    const preview = document.getElementById('imgPreviewBox');
+    if (url && url.startsWith('http')) {
+        preview.src = url;
+        preview.classList.add('show');
+        preview.onerror = () => preview.classList.remove('show');
+    } else {
+        preview.classList.remove('show');
+    }
+}
+
+function addProduct() {
+    const name = document.getElementById('pName').value.trim();
+    const price = parseFloat(document.getElementById('pPrice').value);
+    const img = document.getElementById('pImg').value.trim();
+    const desc = document.getElementById('pDesc').value.trim();
+    if (!name) { showToast('⚠ Product naam likho'); return; }
+    if (!price || price <= 0) { showToast('⚠ Sahi qeemat likho'); return; }
+    const products = getProducts();
+    products.push({ id: Date.now(), name, price, img, desc });
+    saveProducts(products);
+    document.getElementById('pName').value = '';
+    document.getElementById('pPrice').value = '';
+    document.getElementById('pImg').value = '';
+    document.getElementById('pDesc').value = '';
+    document.getElementById('imgPreviewBox').classList.remove('show');
+    renderProducts();
+    showToast('✅ Product add ho gaya!');
+}
+
+function deleteProduct(id) {
+    if (!confirm('Yeh product delete karna chahte ho?')) return;
+    let products = getProducts().filter(p => p.id !== id);
+    saveProducts(products);
+    renderProducts();
+    showToast('🗑 Product delete ho gaya');
+}
+
+function renderProducts() {
+    const products = getProducts();
+    const grid = document.getElementById('productsGrid');
+    document.getElementById('productCount').textContent = products.length;
+    if (!products.length) {
+        grid.innerHTML = `<div class="empty-state"><div class="icon">🛍</div><p>Abhi koi product nahi hai</p><p style="font-size:0.78rem;margin-top:6px;color:#555">Admin panel se products add karein</p></div>`;
+        return;
+    }
+    grid.innerHTML = products.map((p, i) => {
+        const total = p.price + DELIVERY_CHARGE;
+        const imgHTML = p.img
+            ? `<img class="product-img" src="${p.img}" alt="${p.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+            : '';
+        return `
+        <div class="product-card" style="animation-delay:${i * 0.07}s">
+            <div class="img-wrapper">
+                ${imgHTML}
+                <div class="product-img-placeholder" style="${p.img ? 'display:none' : ''}">🛍</div>
+                <div class="img-overlay"></div>
+                ${isAdminMode() ? `<button class="delete-btn" onclick="deleteProduct(${p.id})">✕</button>` : ''}
+            </div>
+            <div class="card-body">
+                <div class="product-name">${p.name}</div>
+                ${p.desc ? `<div class="product-desc">${p.desc}</div>` : ''}
+                <div class="price-table">
+                    <div class="price-row"><span>Product Price</span><span>Rs. ${p.price.toLocaleString()}</span></div>
+                    <div class="price-row"><span>Delivery</span><span>Rs. ${DELIVERY_CHARGE}</span></div>
+                    <div class="price-row total"><span>Total</span><span>Rs. ${total.toLocaleString()}</span></div>
+                </div>
+                <button class="order-btn" onclick="placeOrder(${p.id})">
+                    <span>💬</span> WhatsApp Order
+                </button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+// ══════════════════════════════════════
+//  ORDER
+// ══════════════════════════════════════
+function placeOrder(id) {
+    const user = getCurrentUser();
+    const products = getProducts();
+    const product = products.find(p => p.id === id);
+    if (!product) return;
+    const total = product.price + DELIVERY_CHARGE;
+    // Save order
+    const orders = getOrders();
+    orders.push({
+        id: Date.now(),
+        userId: user.id,
+        userName: user.name,
+        userPhone: user.phone,
+        productId: product.id,
+        productName: product.name,
+        price: product.price,
+        delivery: DELIVERY_CHARGE,
+        total,
+        date: new Date().toLocaleString('ur-PK')
+    });
+    saveOrders(orders);
+    // WhatsApp message
+    const msg = `Assalam o Alaikum! 🏪 *Apni Online Dukaan*\n\n👤 Naam: ${user.name}\n📞 Phone: ${user.phone}\n\n🛍 *Product:* ${product.name}\n💰 Price: Rs. ${product.price.toLocaleString()}\n🚚 Delivery: Rs. ${DELIVERY_CHARGE}\n💵 *Total: Rs. ${total.toLocaleString()}*\n\nMain JazzCash 03057145736 par delivery advance bhejna chahta/chahti hoon.`;
+    const url = `https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+    showToast('✅ WhatsApp khul raha hai!');
+}
+
+// ══════════════════════════════════════
+//  ORDERS MODAL
+// ══════════════════════════════════════
+function openOrders() {
+    const user = getCurrentUser();
+    const orders = getOrders().filter(o => o.userId === user.id);
+    const list = document.getElementById('ordersList');
+    if (!orders.length) {
+        list.innerHTML = `<div class="no-orders"><div class="icon">📦</div><p>Abhi koi order nahi</p></div>`;
+    } else {
+        list.innerHTML = orders.reverse().map(o => `
+            <div class="order-item">
+                <div class="order-top">
+                    <div class="order-name">${o.productName}</div>
+                    <div class="order-total">Rs. ${o.total.toLocaleString()}</div>
+                </div>
+                <div class="order-detail">Price: Rs. ${o.price.toLocaleString()} + Delivery: Rs. ${o.delivery}</div>
+                <div class="order-date">📅 ${o.date}</div>
+            </div>`).join('');
+    }
+    document.getElementById('ordersModal').classList.add('open');
+}
+function closeOrders() {
+    document.getElementById('ordersModal').classList.remove('open');
+}
+
+// ══════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// Close modals on outside click
+document.getElementById('adminPassModal').addEventListener('click', function(e) {
+    if (e.target === this) closeAdminPassModal();
+});
+document.getElementById('ordersModal').addEventListener('click', function(e) {
+    if (e.target === this) closeOrders();
+});
+</script>
+</body>
+</html>
